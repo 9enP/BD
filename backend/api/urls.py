@@ -11,7 +11,6 @@ urlpatterns = [
     path('t/<str:table>/<int:pk>/svyazi/', v.delete_preview),
     path('varianty/<str:table>/', v.options),
     path('klient/<int:pk>/', v.client_card),
-    path('naryad/<int:pk>/', v.order_card),
     path('otchet/<str:name>/', v.report),
     path('poisk/', v.search),
     path('pr/klient-avto/', v.v_klient_avtomobil),

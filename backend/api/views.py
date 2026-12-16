@@ -233,13 +233,7 @@ def table_list(request, table):
             return err('Неверный фильтр')
         qs = qs.filter(**{parent_fk + '_id': int(parent_id)})
 
-    # сортировка — только по разрешённым видимым полям
-    sort = request.GET.get('sort', '')
-    names = {f[0] for f in visible_fields(cfg, request.user)}
-    if sort.lstrip('-') in names:
-        qs = qs.order_by(sort, '-pk')
-    else:
-        qs = qs.order_by(*cfg['order'])
+    qs = qs.order_by(*cfg['order'])
 
     try:
         page = max(1, int(request.GET.get('str', 1)))
@@ -480,36 +474,6 @@ def client_card(request, pk):
     })
 
 
-@need_login
-def order_card(request, pk):
-    try:
-        z = m.Zakaz.objects.select_related('id_avtomobilya__id_klienta', 'id_avtomobilya__id_modeli__id_marki',
-                                           'id_sotr_priemshika').get(pk=pk)
-    except ObjectDoesNotExist:
-        return err('Наряд не найден', 404)
-    with connection.cursor() as c:
-        c.execute('SELECT uslugi_cost, detali_cost, total FROM fn_order_total(%s)', [pk])
-        u, d, t = c.fetchone()
-    us = m.PoziciyaUsluga.objects.filter(id_zakaza=z).select_related('id_uslugi', 'id_sotrudnika').order_by('pk')
-    ds = m.PoziciyaDetal.objects.filter(id_zakaza=z).select_related('id_detali').order_by('pk')
-    a = z.id_avtomobilya
-    return JsonResponse({
-        'zakaz': {'id': z.pk, 'schet': z.nomer_scheta, 'data': fmt(z.data_priema),
-                  'plan': fmt(z.data_plan_gotovnosti), 'status': z.status_zakaza,
-                  'oplata': z.status_oplaty, 'skidka': fmt(z.skidka_percent),
-                  'priemshik': str(z.id_sotr_priemshika),
-                  'klient': str(a.id_klienta), 'klient_id': a.id_klienta_id,
-                  'avto': f'{a.gos_nomer} — {a.id_modeli}'},
-        'uslugi': [{'id': p.pk, 'nazvanie': p.id_uslugi.nazvanie, 'master': str(p.id_sotrudnika),
-                    'kol': p.kolichestvo, 'cena': fmt(p.cena_za_ed), 'summa': fmt(p.summa),
-                    'status': p.status_vypolneniya} for p in us],
-        'detali': [{'id': p.pk, 'nazvanie': p.id_detali.nazvanie, 'artikul': p.id_detali.artikul,
-                    'kol': p.kolichestvo, 'cena': fmt(p.cena_za_ed), 'summa': fmt(p.summa),
-                    'garantiya': p.garantiya_dney} for p in ds],
-        'itog': {'uslugi': fmt(u), 'detali': fmt(d), 'vsego': fmt(t)},
-    })
-
-
 # ---------------------------------------------------------------- отчёты (функции темы 7)
 
 def parse_date(s, label):
@@ -670,7 +634,7 @@ def view_rows(sql, params, cols):
         return [dict(zip(cols, map(fmt, r))) for r in c.fetchall()]
 
 
-@need_login
+@need_admin
 @require_http_methods(['GET', 'POST'])
 def v_klient_avtomobil(request):
     """Новый клиент с автомобилем — INSERT в представление (INSTEAD OF-триггер)."""
@@ -733,7 +697,7 @@ def v_klient_avtomobil(request):
     return JsonResponse({'id_klienta': kid, 'id_avtomobilya': aid}, status=201)
 
 
-@need_login
+@need_admin
 @require_http_methods(['GET', 'POST'])
 def v_zakaz_info(request):
     """Приём автомобиля (INSERT) и журнал нарядов — через представление v_zakaz_info."""
@@ -774,7 +738,7 @@ def v_zakaz_info(request):
     return JsonResponse({'id_zakaza': zid}, status=201)
 
 
-@need_login
+@need_admin
 @require_http_methods(['PUT'])
 def v_zakaz_info_status(request, pk):
     """Смена статуса наряда через представление (INSTEAD OF UPDATE)."""
@@ -795,7 +759,7 @@ def v_zakaz_info_status(request, pk):
     return JsonResponse({'ok': True})
 
 
-@need_login
+@need_admin
 def v_zakaz_stoimost(request, pk):
     """Счёт по наряду: чтение из v_zakaz_stoimost; скидка — UPDATE представления (админ)."""
     cols = ['id', 'schet', 'klient', 'telefon', 'avto', 'gos_nomer', 'data', 'uslugi', 'detali',
@@ -804,8 +768,6 @@ def v_zakaz_stoimost(request, pk):
                     summa_uslug, summa_detaley, itogo_bez_skidki, skidka_percent, summa_skidki,
                     itogo_k_oplaty, status_oplaty FROM v_zakaz_stoimost WHERE id_zakaza = %s'''
     if request.method == 'PUT':
-        if not is_admin(request.user):
-            return err('Скидку может менять только администратор', 403)
         d = body(request) or {}
         try:
             sk = Decimal(str(d.get('skidka', '')).replace(',', '.'))

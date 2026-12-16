@@ -79,7 +79,7 @@ export default function Search() {
           <p>Найдено: <strong>{rows.length}</strong>{rows.length === 100 ? ' (показаны первые 100 — уточните условия)' : ''}</p>
           <div className="data-table__scroll">
             <table className="data-table__table">
-              <thead><tr><th>Дата приёма</th><th>Клиент</th><th>Телефон</th><th>Автомобиль</th><th>Госномер</th><th>Приёмщик</th><th>Статус</th><th>Оплата</th><th>Действия</th></tr></thead>
+              <thead><tr><th>Дата приёма</th><th>Клиент</th><th>Телефон</th><th>Автомобиль</th><th>Госномер</th><th>Приёмщик</th><th>Статус</th><th>Оплата</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
@@ -88,7 +88,6 @@ export default function Search() {
                     <td>{r.telefon}</td><td>{r.avto}</td><td>{r.gos_nomer}</td><td>{r.priemshik}</td>
                     <td><span className={'status ' + STATUS_CLASS[r.status]}>{r.status}</span></td>
                     <td><span className={'status ' + STATUS_CLASS[r.oplata]}>{r.oplata}</span></td>
-                    <td><Link className="button button_size_small" to={`/naryad/${r.id}`}>Открыть</Link></td>
                   </tr>
                 ))}
               </tbody>

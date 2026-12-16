@@ -6,13 +6,12 @@ import Login from './pages/Login/Login';
 import Home from './pages/Home/Home';
 import TablePage from './pages/TablePage/TablePage';
 import ClientCard from './pages/ClientCard/ClientCard';
-import OrderCard from './pages/OrderCard/OrderCard';
 import Reports from './pages/Reports/Reports';
 import Search from './pages/Search/Search';
 import ViewsInput from './pages/ViewsInput/ViewsInput';
 
 export default function App() {
-  const { user, loading } = useApp();
+  const { user, loading, isAdmin } = useApp();
 
   if (loading) {
     return <p className="page__loading">Загрузка…</p>;
@@ -33,10 +32,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/spravochnik/:table" element={<TablePage />} />
           <Route path="/klient/:id" element={<ClientCard />} />
-          <Route path="/naryad/:id" element={<OrderCard />} />
           <Route path="/otchety" element={<Reports />} />
           <Route path="/poisk" element={<Search />} />
-          <Route path="/vvod" element={<ViewsInput />} />
+          {isAdmin && <Route path="/vvod" element={<ViewsInput />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

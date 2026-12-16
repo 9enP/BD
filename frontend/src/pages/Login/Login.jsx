@@ -44,11 +44,6 @@ export default function Login() {
         <button type="submit" className="button button_type_primary login__submit" disabled={busy}>
           {busy ? 'Вход…' : 'Войти'}
         </button>
-        <div className="login__hint">
-          <p><strong>Учётные записи для проверки:</strong></p>
-          <p>Администратор — логин <code>admin</code>, пароль <code>Admin2026!</code></p>
-          <p>Пользователь (мастер-приёмщик) — логин <code>master</code>, пароль <code>Master2026!</code></p>
-        </div>
       </form>
     </main>
   );

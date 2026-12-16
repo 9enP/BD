@@ -57,7 +57,7 @@ export default function ClientCard() {
               <thead>
                 <tr>
                   <th>Дата приёма</th><th>Автомобиль</th><th>Номер счёта</th><th>Статус</th><th>Оплата</th>
-                  <th className="data-table__num">Сумма</th><th>Действия</th>
+                  <th className="data-table__num">Сумма</th>
                 </tr>
               </thead>
               <tbody>
@@ -69,12 +69,11 @@ export default function ClientCard() {
                     <td><span className={'status ' + STATUS_CLASS[z.status]}>{z.status}</span></td>
                     <td><span className={'status ' + STATUS_CLASS[z.oplata]}>{z.oplata}</span></td>
                     <td className="data-table__num">{formatMoney(z.summa)}</td>
-                    <td><Link className="button button_size_small" to={`/naryad/${z.id}`}>Открыть наряд</Link></td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr><th colSpan={5}>Итого</th><th className="data-table__num">{formatMoney(data.itogo)}</th><th /></tr>
+                <tr><th colSpan={5}>Итого</th><th className="data-table__num">{formatMoney(data.itogo)}</th></tr>
               </tfoot>
             </table>
           </div>

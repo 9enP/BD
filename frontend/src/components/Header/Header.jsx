@@ -16,7 +16,7 @@ export default function Header() {
           <NavLink to="/spravochnik/zakaz" className={link}>Наряды</NavLink>
           <NavLink to="/poisk" className={link}>Поиск</NavLink>
           <NavLink to="/otchety" className={link}>Отчёты</NavLink>
-          <NavLink to="/vvod" className={link}>Приём и оплата</NavLink>
+          {isAdmin && <NavLink to="/vvod" className={link}>Приём и оплата</NavLink>}
         </nav>
         <div className="header__user">
           <span className={'header__role' + (isAdmin ? ' header__role_admin' : '')}>

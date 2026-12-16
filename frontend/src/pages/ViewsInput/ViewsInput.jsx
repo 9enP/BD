@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../utils/api';
-import { formatDate, formatMoney, formatNumber, STATUS_CLASS, today } from '../../utils/format';
+import { formatDate, formatMoney, STATUS_CLASS, today } from '../../utils/format';
 import RefSelect from '../../components/RefSelect/RefSelect';
 import Modal from '../../components/Modal/Modal';
 import '../Search/Search.css';
@@ -22,12 +22,8 @@ function NewClient() {
   const [f, setF] = useState(empty);
   const [errs, setErrs] = useState({});
   const [msg, setMsg] = useState('');
-  const [list, setList] = useState([]);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => { setF((x) => ({ ...x, [k]: e.target.value })); setErrs((x) => ({ ...x, [k]: '' })); };
-
-  const load = useCallback(() => api('pr/klient-avto/').then((r) => setList(r.stroki)).catch(() => {}), []);
-  useEffect(() => { load(); }, [load]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -36,7 +32,6 @@ function NewClient() {
       const r = await api('pr/klient-avto/', { method: 'POST', data: f });
       notify('Клиент и автомобиль сохранены');
       setF(empty); setErrs({});
-      load();
       setMsg(r.id_klienta);
     } catch (er) {
       setErrs(er.fields); setMsg('');
@@ -76,16 +71,6 @@ function NewClient() {
           {msg && <Link className="button" to={`/klient/${msg}`}>Открыть карточку клиента</Link>}
         </div>
       </form>
-      <h3 className="views__subtitle">Последние добавленные</h3>
-      <div className="data-table__scroll">
-        <table className="data-table__table">
-          <thead><tr><th>Клиент</th><th>Телефон</th><th>Тип</th><th>Автомобиль</th><th>Госномер</th><th>Год</th><th className="data-table__num">Пробег, км</th></tr></thead>
-          <tbody>{list.slice(0, 5).map((r) => (
-            <tr key={r.id_avto}><td><Link to={`/klient/${r.id_klienta}`}>{r.klient}</Link></td><td>{r.telefon}</td><td>{r.tip}</td>
-              <td>{r.marka} {r.model}</td><td>{r.gos_nomer}</td><td>{r.god}</td><td className="data-table__num">{formatNumber(r.probeg)}</td></tr>
-          ))}</tbody>
-        </table>
-      </div>
     </section>
   );
 }
@@ -183,7 +168,7 @@ function Reception({ onOpenBill }) {
 
 // ---------- 3. Счёт по наряду (представление v_zakaz_stoimost)
 function Bill({ id, onClose }) {
-  const { isAdmin, notify } = useApp();
+  const { notify } = useApp();
   const [b, setB] = useState(null);
   const [sk, setSk] = useState('');
   const [op, setOp] = useState('');
@@ -216,13 +201,13 @@ function Bill({ id, onClose }) {
               <tr><th>К оплате</th><th className="data-table__num">{formatMoney(b.k_oplate)}</th></tr>
             </tbody>
           </table>
-          {isAdmin ? (
+          {(
             <div className="search__grid views__bill-form">
               <label className="search__field">Скидка, %<input type="number" min="0" max="50" step="0.5" className="field__input" value={sk} onChange={(e) => setSk(e.target.value)} /></label>
               <label className="search__field">Оплата<select className="field__input" value={op} onChange={(e) => setOp(e.target.value)}>{OPLATA.map((s) => <option key={s}>{s}</option>)}</select></label>
               <button type="button" className="button button_type_primary" onClick={save}>Пересчитать и сохранить</button>
             </div>
-          ) : <p className="field__hint">Скидку может изменить только администратор.</p>}
+          )}
         </>
       )}
     </Modal>
@@ -295,7 +280,6 @@ function Issued() {
 }
 
 export default function ViewsInput() {
-  const { isAdmin } = useApp();
   const [bill, setBill] = useState(null);
   return (
     <>
@@ -303,7 +287,7 @@ export default function ViewsInput() {
       <p className="page__lead">Ввод данных идёт через представления базы данных: клиент с автомобилем, приём в ремонт, счёт, оплата выданных нарядов.</p>
       <NewClient />
       <Reception onOpenBill={setBill} />
-      {isAdmin && <Issued />}
+      <Issued />
       {bill && <Bill id={bill} onClose={() => setBill(null)} />}
     </>
   );

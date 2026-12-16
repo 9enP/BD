@@ -18,7 +18,6 @@ export default function DataTable({ tableKey, parent, onSelect, selectedId, comp
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState('');
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
 
@@ -28,14 +27,13 @@ export default function DataTable({ tableKey, parent, onSelect, selectedId, comp
       params: {
         str: page,
         poisk: search,
-        sort,
         rod_pole: parent?.field,
         rod_id: parent?.id,
       },
     })
       .then(setData)
       .catch((e) => setError(e.message));
-  }, [tableKey, page, search, sort, parent?.field, parent?.id]);
+  }, [tableKey, page, search, parent?.field, parent?.id]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -44,11 +42,6 @@ export default function DataTable({ tableKey, parent, onSelect, selectedId, comp
   // в дочерней таблице не показываем столбец родителя — он и так выбран
   const columns = meta.fields.filter((f) => f.name !== parent?.field);
   const pages = data ? Math.max(1, Math.ceil(data.vsego / data.na_stranice)) : 1;
-
-  const toggleSort = (name) => {
-    setSort((s) => (s === name ? '-' + name : s === '-' + name ? '' : name));
-    setPage(1);
-  };
 
   const rowTitle = (row) => {
     const f = meta.fields.find((x) => x.type === 'str') || meta.fields[0];
@@ -59,8 +52,6 @@ export default function DataTable({ tableKey, parent, onSelect, selectedId, comp
 
   const detailLink = (row) => {
     if (tableKey === 'klient') return `/klient/${row.id}`;
-    if (tableKey === 'zakaz') return `/naryad/${row.id}`;
-    if (tableKey === 'avtomobil') return `/klient/${row.id_klienta}`;
     return null;
   };
 
@@ -96,11 +87,7 @@ export default function DataTable({ tableKey, parent, onSelect, selectedId, comp
               <tr>
                 {columns.map((f) => (
                   <th key={f.name} scope="col">
-                    <button type="button" className="data-table__sort" onClick={() => toggleSort(f.name)}
-                      title="Нажмите, чтобы отсортировать">
-                      {f.label}
-                      <span aria-hidden="true">{sort === f.name ? ' ▲' : sort === '-' + f.name ? ' ▼' : ''}</span>
-                    </button>
+                    {f.label}
                   </th>
                 ))}
                 <th scope="col" className="data-table__actions-head">Действия</th>
