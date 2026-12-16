@@ -4,12 +4,10 @@ import { formatDate, formatMoney, formatNumber, today } from '../../utils/format
 import RefSelect from '../../components/RefSelect/RefSelect';
 import './Reports.css';
 
-// Каждый отчёт — вызов хранимой функции из темы 7 (+ 2 отчёта «топ-3»)
+// Каждый отчёт — вызов одной из пяти хранимых функций темы 7
 const REPORTS = [
   { key: 'vyruchka', icon: '💰', title: 'Выручка за период', text: 'Сумма по всем выполненным услугам нарядов, принятых в выбранный период', params: ['period'] },
   { key: 'dorogie_naryady', icon: '📈', title: 'Дорогие наряды', text: 'Наряды дороже заданной суммы за период — для маркетинга и отчётности', params: ['period', 'summa'] },
-  { key: 'top_mastera', icon: '🏆', title: 'Топ-3 мастера', text: 'Три мастера с наибольшей выручкой по выполненным работам за период', params: ['period'] },
-  { key: 'top_uslugi', icon: '⭐', title: 'Топ-3 услуги', text: 'Три самые доходные услуги за период', params: ['period'] },
   { key: 'summa_naryada', icon: '🧾', title: 'Расчёт суммы наряда', text: 'Раскладывает наряд на услуги, детали и итог со скидкой', params: ['zakaz'] },
   { key: 'zakazy_klienta', icon: '👤', title: 'Заказы клиента', text: 'Все наряды выбранного клиента с датами, статусами и суммами', params: ['klient'] },
   { key: 'svobodny_master', icon: '🔧', title: 'Свободный мастер на дату', text: 'Первый активный мастер без незавершённых работ на выбранную дату', params: ['data'] },

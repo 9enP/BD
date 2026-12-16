@@ -546,15 +546,6 @@ def report(request, name):
                                  'tipy': ['', '', 'data', '', 'den'], 'stroki': rows, 'itogo': 4,
                                  'primechanie': 'Показаны первые 200 самых дорогих нарядов'})
 
-        if name == 'top_mastera':
-            rows = run_sql('SELECT master, dolzhnost, rabot, vyruchka FROM fn_top3_masters(%s, %s)', [d1, d2])
-            return JsonResponse({'kolonki': ['Мастер', 'Должность', 'Выполнено работ', 'Выручка, ₽'],
-                                 'tipy': ['', '', 'chislo', 'den'], 'stroki': rows, 'mesta': True})
-
-        if name == 'top_uslugi':
-            rows = run_sql('SELECT usluga, kategoriya, raz, vyruchka FROM fn_top3_uslugi(%s, %s)', [d1, d2])
-            return JsonResponse({'kolonki': ['Услуга', 'Категория', 'Заказана раз', 'Выручка, ₽'],
-                                 'tipy': ['', '', 'chislo', 'den'], 'stroki': rows, 'mesta': True})
     except DatabaseError as e:
         return err(db_error_text(e))
     return err('Отчёт не найден', 404)

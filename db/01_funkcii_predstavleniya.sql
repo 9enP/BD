@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Подготовка БД avtoservis для веб-приложения.
--- 1) функции из темы 7 (5 шт.) + 2 отчёта «топ-3»
+-- 1) функции из темы 7 (5 шт.)
 -- 2) INSTEAD OF-триггеры, чтобы вводить данные через ВСЕ представления
 -- 3) каскадное удаление по цепочке клиент → автомобиль → наряд → позиции
 -- 4) индексы под экранные формы
@@ -111,48 +111,6 @@ BEGIN
         RETURN v_master_id;
     END LOOP;
     RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
-
--- ---------- 1а. Дополнительные отчёты «топ-3» ----------
-
-CREATE OR REPLACE FUNCTION fn_top3_masters(p_from DATE, p_to DATE)
-RETURNS TABLE (master TEXT, dolzhnost VARCHAR, rabot BIGINT, vyruchka NUMERIC) AS $$
-BEGIN
-    IF p_to < p_from THEN
-        RAISE EXCEPTION 'Ошибка: дата окончания (%) должна быть не раньше даты начала (%)', p_to, p_from;
-    END IF;
-    RETURN QUERY
-    SELECT s.familiya || ' ' || s.imya || COALESCE(' ' || s.otchestvo, ''),
-           d.nazvanie, COUNT(*), SUM(pu.summa)
-      FROM poziciya_zakaza_usluga pu
-      JOIN zakaz z     ON z.id_zakaza = pu.id_zakaza
-      JOIN sotrudnik s ON s.id_sotrudnika = pu.id_sotrudnika
-      JOIN dolzhnost d ON d.id_dolzhnosti = s.id_dolzhnosti
-     WHERE pu.status_vypolneniya = 'выполнено'
-       AND z.data_priema >= p_from AND z.data_priema < p_to + 1
-     GROUP BY s.id_sotrudnika, s.familiya, s.imya, s.otchestvo, d.nazvanie
-     ORDER BY 4 DESC
-     LIMIT 3;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE OR REPLACE FUNCTION fn_top3_uslugi(p_from DATE, p_to DATE)
-RETURNS TABLE (usluga VARCHAR, kategoriya VARCHAR, raz BIGINT, vyruchka NUMERIC) AS $$
-BEGIN
-    IF p_to < p_from THEN
-        RAISE EXCEPTION 'Ошибка: дата окончания (%) должна быть не раньше даты начала (%)', p_to, p_from;
-    END IF;
-    RETURN QUERY
-    SELECT u.nazvanie, ku.nazvanie, COUNT(*), SUM(pu.summa)
-      FROM poziciya_zakaza_usluga pu
-      JOIN zakaz z ON z.id_zakaza = pu.id_zakaza
-      JOIN usluga u ON u.id_uslugi = pu.id_uslugi
-      JOIN kategoriya_uslug ku ON ku.id_kategorii_uslug = u.id_kategorii_uslug
-     WHERE z.data_priema >= p_from AND z.data_priema < p_to + 1
-     GROUP BY u.id_uslugi, u.nazvanie, ku.nazvanie
-     ORDER BY 4 DESC
-     LIMIT 3;
 END;
 $$ LANGUAGE plpgsql;
 
@@ -333,3 +291,6 @@ CREATE INDEX IF NOT EXISTS idx_avto_nomer_trgm  ON avtomobil USING gin (gos_nome
 CREATE INDEX IF NOT EXISTS idx_zakaz_schet_trgm ON zakaz USING gin (nomer_scheta gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS idx_detal_trgm       ON detal USING gin ((artikul || ' ' || nazvanie) gin_trgm_ops);
 ANALYZE;
+
+DROP FUNCTION IF EXISTS fn_top3_masters(date, date);
+DROP FUNCTION IF EXISTS fn_top3_uslugi(date, date);
