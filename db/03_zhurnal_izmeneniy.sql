@@ -2,7 +2,7 @@
 -- в таблицах автосервиса записывается сюда триггером.
 CREATE TABLE IF NOT EXISTS zhurnal_izmeneniy (
     id          BIGSERIAL PRIMARY KEY,
-    vremya      TIMESTAMP NOT NULL DEFAULT now(),
+    vremya      TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'Europe/Saratov'),
     tablica     TEXT NOT NULL,
     deystvie    TEXT NOT NULL,          -- ДОБАВЛЕНИЕ / ИЗМЕНЕНИЕ / УДАЛЕНИЕ
     id_zapisi   INTEGER,
@@ -44,3 +44,4 @@ END $$;
 
 GRANT SELECT, INSERT ON zhurnal_izmeneniy TO avtoservis_app;
 GRANT USAGE ON SEQUENCE zhurnal_izmeneniy_id_seq TO avtoservis_app;
+ALTER TABLE zhurnal_izmeneniy ALTER COLUMN vremya SET DEFAULT (now() AT TIME ZONE 'Europe/Saratov');

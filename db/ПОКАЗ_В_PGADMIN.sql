@@ -42,7 +42,7 @@ SELECT
   (SELECT count(*) FROM klient    WHERE id_klienta = 123)                       AS klientov,
   (SELECT count(*) FROM avtomobil WHERE id_klienta = 123)                       AS avtomobiley,
   (SELECT count(*) FROM zhurnal_izmeneniy
-    WHERE deystvie = 'УДАЛЕНИЕ' AND vremya > now() - interval '10 minutes')     AS udaleno_strok_za_10_min;
+    WHERE deystvie = 'УДАЛЕНИЕ' AND vremya > (now() AT TIME ZONE 'Europe/Saratov') - interval '10 minutes')     AS udaleno_strok_za_10_min;
 
 
 -- 6. ВВОД ЧЕРЕЗ ПРЕДСТАВЛЕНИЯ: та же запись видна и в представлении, и в таблице
