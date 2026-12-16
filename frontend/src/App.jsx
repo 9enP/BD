@@ -10,7 +10,6 @@ import OrderCard from './pages/OrderCard/OrderCard';
 import Reports from './pages/Reports/Reports';
 import Search from './pages/Search/Search';
 import ViewsInput from './pages/ViewsInput/ViewsInput';
-import Security from './pages/Security/Security';
 
 export default function App() {
   const { user, loading } = useApp();
@@ -38,7 +37,6 @@ export default function App() {
           <Route path="/otchety" element={<Reports />} />
           <Route path="/poisk" element={<Search />} />
           <Route path="/vvod" element={<ViewsInput />} />
-          <Route path="/zashchita" element={<Security />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

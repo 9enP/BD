@@ -872,34 +872,3 @@ def v_vydannye(request, view):
         return err(db_error_text(e))
     return JsonResponse({'ok': True})
 
-
-# ---------------------------------------------------------------- демонстрация уязвимости
-
-@need_login
-def demo_injection(request):
-    """Сравнение уязвимого и защищённого поиска клиента по фамилии.
-    Уязвимый вариант выполняется в транзакции ТОЛЬКО ДЛЯ ЧТЕНИЯ с откатом,
-    поэтому демонстрация не может испортить данные."""
-    from django.conf import settings
-    fam = request.GET.get('familiya', '')[:300]
-    mode = request.GET.get('rezhim', 'zashchita')
-    if mode == 'uyazvimo':
-        if not settings.DEBUG:
-            return err('Демонстрация уязвимости отключена на рабочем сервере', 403)
-        sql = ("SELECT familiya || ' ' || imya, telefon, COALESCE(email, '') FROM klient "
-               "WHERE familiya = '" + fam + "' LIMIT 50")          # ← ТАК ДЕЛАТЬ НЕЛЬЗЯ
-        params = None
-    else:
-        sql = ("SELECT familiya || ' ' || imya, telefon, COALESCE(email, '') FROM klient "
-               "WHERE familiya = %s LIMIT 50")                    # ← параметризованный запрос
-        params = [fam]
-    try:
-        with transaction.atomic(), connection.cursor() as c:
-            c.execute('SET TRANSACTION READ ONLY')
-            c.execute(sql, params)
-            rows = [list(r) for r in c.fetchall()]
-            transaction.set_rollback(True)
-    except DatabaseError as e:
-        return JsonResponse({'sql': sql, 'stroki': [], 'oshibka_bd': db_error_text(e)})
-    return JsonResponse({'sql': sql if params is None else sql.replace('%s', '$1') + f'   ← $1 = «{fam}»',
-                         'stroki': rows})
