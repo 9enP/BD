@@ -35,3 +35,6 @@ SELECT * FROM klient ORDER BY id_klienta DESC LIMIT 5;
 SELECT * FROM zakaz  ORDER BY id_zakaza  DESC LIMIT 5;
 SELECT * FROM v_klient_avtomobil ORDER BY id_avtomobilya DESC LIMIT 5;
 ```
+
+Пароль пользователя `postgres` в базе (и в pgAdmin, сервер «Автосервис»): `1234`.
+Сайт подключается отдельной ролью `avtoservis_app`.
