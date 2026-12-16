@@ -1,0 +1,72 @@
+.header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-alt);
+}
+
+.header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.header__logo {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1;
+}
+
+.header__link {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-size: 17px;
+  text-decoration: none;
+}
+
+.header__link:hover {
+  background: #eaeef2;
+}
+
+.header__link_active {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.header__link_active:hover {
+  background: var(--color-accent-hover);
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header__name {
+  font-weight: 500;
+}
+
+.header__role {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 15px;
+}
+
+.header__role_admin {
+  background: #fbefff;
+  color: #8250df;
+}

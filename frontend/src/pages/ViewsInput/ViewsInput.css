@@ -1,0 +1,16 @@
+.views__subtitle {
+  margin-top: 28px;
+}
+
+.views__search {
+  margin-bottom: 16px;
+}
+
+.views__bill {
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+.views__bill-form {
+  align-items: end;
+}

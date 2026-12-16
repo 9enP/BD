@@ -1,0 +1,42 @@
+.delete-dialog__steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.delete-dialog__step {
+  flex: 1;
+  padding: 6px 8px;
+  border-bottom: 3px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.delete-dialog__step_active {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.delete-dialog__record {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.delete-dialog__word {
+  margin: 8px 0 16px;
+  max-width: 260px;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.delete-dialog p {
+  margin: 0 0 8px;
+}
+
+.delete-dialog ul {
+  margin: 0;
+}
