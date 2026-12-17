@@ -570,15 +570,9 @@ def search(request):
 
     klient = g.get('klient', '').strip()[:60]
     if klient:
-        # ===================== ПОКАЗ SQL-ИНЪЕКЦИИ (поле «Клиент») =====================
-        # УЯЗВИМО: ввод вклеен прямо в текст запроса.
-        # Ввод  ' OR '1'='1' --  отключает фильтр и выдаёт наряды ВСЕХ клиентов.
+        #where.append("k.familiya || ' ' || k.imya ILIKE %s")
+        #params.append('%' + klient + '%')
         where.append("k.familiya || ' ' || k.imya ILIKE '%%" + klient + "%%'")
-        #
-        # ЗАЩИЩЕНО: значение передаётся в базу отдельно, параметром.
-        # Чтобы закрыть уязвимость: закомментировать строку выше, раскомментировать строку ниже.
-        # where.append("k.familiya || ' ' || k.imya ILIKE %s"); params.append('%' + klient + '%')
-        # ==============================================================================
     like('k.telefon', 'telefon')
     like('a.gos_nomer', 'gos_nomer')
     like('ma.nazvanie', 'marka')
