@@ -9,10 +9,9 @@ import ClientCard from './pages/ClientCard/ClientCard';
 import Reports from './pages/Reports/Reports';
 import Search from './pages/Search/Search';
 import ViewsInput from './pages/ViewsInput/ViewsInput';
-import Uyazvimost from './pages/Uyazvimost/Uyazvimost';
 
 export default function App() {
-  const { user, loading, isAdmin, demo } = useApp();
+  const { user, loading, isAdmin } = useApp();
 
   if (loading) {
     return <p className="page__loading">Загрузка…</p>;
@@ -36,7 +35,6 @@ export default function App() {
           <Route path="/otchety" element={<Reports />} />
           <Route path="/poisk" element={<Search />} />
           {isAdmin && <Route path="/vvod" element={<ViewsInput />} />}
-          {demo && <Route path="/uyazvimost" element={<Uyazvimost />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

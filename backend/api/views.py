@@ -11,7 +11,6 @@ import datetime
 import json
 from decimal import Decimal, InvalidOperation
 
-from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
@@ -153,10 +152,9 @@ def meta_out(key, cfg, user):
 def me(request):
     u = request.user
     if not u.is_authenticated:
-        return JsonResponse({'voshel': False, 'demo': demo_enabled()})
+        return JsonResponse({'voshel': False})
     return JsonResponse({'voshel': True, 'login': u.username,
-                         'imya': u.get_full_name() or u.username, 'rol': role(u),
-                         'demo': demo_enabled()})
+                         'imya': u.get_full_name() or u.username, 'rol': role(u)})
 
 
 @require_http_methods(['POST'])
@@ -568,7 +566,17 @@ def search(request):
             where.append(f'{col} ILIKE %s')
             params.append('%' + v.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%')
 
-    like("k.familiya || ' ' || k.imya", 'klient')
+    klient = g.get('klient', '').strip()[:60]
+    if klient:
+        # ===================== ПОКАЗ SQL-ИНЪЕКЦИИ (поле «Клиент») =====================
+        # УЯЗВИМО: ввод вклеен прямо в текст запроса.
+        # Ввод  ' OR '1'='1' --  отключает фильтр и выдаёт наряды ВСЕХ клиентов.
+        where.append("k.familiya || ' ' || k.imya ILIKE '%%" + klient + "%%'")
+        #
+        # ЗАЩИЩЕНО: значение передаётся в базу отдельно, параметром.
+        # Чтобы закрыть уязвимость: закомментировать строку выше, раскомментировать строку ниже.
+        # where.append("k.familiya || ' ' || k.imya ILIKE %s"); params.append('%' + klient + '%')
+        # ==============================================================================
     like('k.telefon', 'telefon')
     like('a.gos_nomer', 'gos_nomer')
     like('ma.nazvanie', 'marka')
@@ -610,7 +618,8 @@ def search(request):
          ORDER BY z.data_priema DESC
          LIMIT 100'''
     try:
-        with connection.cursor() as c:
+        with transaction.atomic(), connection.cursor() as c:
+            c.execute('SET TRANSACTION READ ONLY')   # поиск только читает: запись база отклонит
             c.execute(sql, params)
             rows = [dict(id=r[0], data=fmt(r[1]), klient=r[2], telefon=r[3], avto=r[4], gos_nomer=r[5],
                          priemshik=r[6], status=r[7], oplata=r[8], klient_id=r[9]) for r in c.fetchall()]
@@ -828,81 +837,3 @@ def v_vydannye(request, view):
     return JsonResponse({'ok': True})
 
 
-
-# ---------------------------------------------------------------- учебный стенд SQL-инъекции
-# Один и тот же ввод выполняется двумя запросами: уязвимым (склейка строк) и защищённым (%s).
-# Уязвимый — только в транзакции READ ONLY: PostgreSQL отклонит любую запись, данные не пострадают.
-
-def demo_enabled():
-    """Включён ли учебный стенд инъекции (settings.py → DEMO_INJEKCIYA)."""
-    return bool(settings.DEBUG and getattr(settings, 'DEMO_INJEKCIYA', False))
-
-
-SQL_UYAZVIMYY = """SELECT z.id_zakaza,
-       z.data_priema::date,
-       k.familiya || ' ' || k.imya,
-       a.gos_nomer,
-       z.status_zakaza
-  FROM zakaz z
-  JOIN avtomobil a ON a.id_avtomobilya = z.id_avtomobilya
-  JOIN klient k    ON k.id_klienta = a.id_klienta
- WHERE k.familiya ILIKE '%{q}%'
- ORDER BY 2 DESC
- LIMIT 50"""
-
-SQL_BEZOPASNYY = """SELECT z.id_zakaza,
-       z.data_priema::date,
-       k.familiya || ' ' || k.imya,
-       a.gos_nomer,
-       z.status_zakaza
-  FROM zakaz z
-  JOIN avtomobil a ON a.id_avtomobilya = z.id_avtomobilya
-  JOIN klient k    ON k.id_klienta = a.id_klienta
- WHERE k.familiya ILIKE %s
- ORDER BY 2 DESC
- LIMIT 50"""
-
-
-def _demo_rows(c):
-    return [[str(fmt(v)) if v is not None else '' for v in r] for r in c.fetchall()]
-
-
-def _demo_error(e):
-    raw = str(getattr(e, '__cause__', None) or e).strip().split('\n')[0]
-    if 'read-only' in raw or 'read only' in raw:
-        return 'База отклонила запись: запрос выполняется в режиме «только чтение»'
-    if 'canceling statement' in raw:
-        return 'Запрос прерван по таймауту'
-    return 'Ошибка СУБД: ' + raw
-
-
-@need_login
-def demo_injection(request):
-    if not demo_enabled():
-        return err('Учебный стенд выключен', 404)
-    q = request.GET.get('q', '')[:300]
-    if not q:
-        return err('Введите значение для поиска')
-
-    uyazv_sql = SQL_UYAZVIMYY.replace('{q}', q)          # ← ТАК ДЕЛАТЬ НЕЛЬЗЯ: склейка строк
-    uyazv = {'sql': uyazv_sql, 'kolonki': [], 'stroki': [], 'oshibka': None}
-    try:
-        with transaction.atomic(), connection.cursor() as c:
-            c.execute('SET TRANSACTION READ ONLY')
-            c.execute(uyazv_sql)
-            uyazv['kolonki'] = [d[0] for d in c.description]
-            uyazv['stroki'] = _demo_rows(c)
-            transaction.set_rollback(True)
-    except DatabaseError as e:
-        uyazv['oshibka'] = _demo_error(e)
-
-    bezop = {'sql': SQL_BEZOPASNYY, 'parametr': '%' + q + '%', 'kolonki': [], 'stroki': [], 'oshibka': None}
-    try:
-        with connection.cursor() as c:
-            c.execute(SQL_BEZOPASNYY, ['%' + q + '%'])  # ← правильно: значение передаётся параметром
-            bezop['kolonki'] = [d[0] for d in c.description]
-            bezop['stroki'] = _demo_rows(c)
-    except DatabaseError as e:
-        bezop['oshibka'] = _demo_error(e)
-
-    return JsonResponse({'vhod': q, 'uyazvimyy': uyazv, 'bezopasnyy': bezop})

@@ -8,7 +8,6 @@ export function AppProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [tables, setTables] = useState([]);
   const [notice, setNotice] = useState(null);
-  const [demo, setDemo] = useState(false);
 
   const loadTables = useCallback(async () => {
     const res = await api('tablicy/');
@@ -18,7 +17,6 @@ export function AppProvider({ children }) {
   useEffect(() => {
     api('ya/')
       .then(async (res) => {
-        setDemo(Boolean(res.demo));
         if (res.voshel) {
           setUser(res);
           await loadTables();
@@ -31,7 +29,6 @@ export function AppProvider({ children }) {
   const signIn = async (login, parol) => {
     const res = await api('vhod/', { method: 'POST', data: { login, parol } });
     setUser(res);
-    setDemo(Boolean(res.demo));
     await loadTables();
   };
 
@@ -54,7 +51,6 @@ export function AppProvider({ children }) {
   const value = {
     user,
     loading,
-    demo,
     tables,
     isAdmin: user?.rol === 'admin',
     signIn,

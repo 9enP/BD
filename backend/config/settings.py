@@ -138,8 +138,3 @@ X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 DATA_UPLOAD_MAX_MEMORY_SIZE = 100_000
 
-# --- Учебный стенд SQL-инъекции (страница «Инъекция») ---
-# Чтобы ВЫКЛЮЧИТЬ стенд перед сдачей: заменить '1' на '0' в строке ниже и перезапустить сервер.
-# Пункт меню «Инъекция» исчезнет, а адрес /api/demo/injection/ ответит 404.
-# Чтобы ВКЛЮЧИТЬ обратно для показа: вернуть '1'.
-DEMO_INJEKCIYA = os.environ.get('DEMO_INJEKCIYA', '1') == '1'
