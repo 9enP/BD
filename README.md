@@ -26,7 +26,7 @@
 | 5 | Отчёты по функциям темы 7 | «Отчёты»: все 5 функций (`fn_order_total`, `fn_service_revenue`, `fn_client_orders`, `fn_big_orders`, `fn_first_free_master`) — по кнопке на каждую |
 | 6 | Ввод через представления — все | «Приём и оплата»: `v_klient_avtomobil` (INSERT), `v_zakaz_info` (INSERT/UPDATE), `v_zakaz_stoimost` (UPDATE), `v_zakaz_vydannye`, `v_zakaz_opl_local`, `v_zakaz_opl_cascaded` (UPDATE с CHECK OPTION) |
 | 7 | Поиск по соединению таблиц | «Поиск»: zakaz × avtomobil × klient × model × marca_avto × sotrudnik |
-| — | Защита | `ЗАЩИТА.md` |
+| — | Защита | `ЗАЩИТА.md`; учебный стенд инъекции — меню «Инъекция», разбор в `ИНЪЕКЦИЯ.md`. Выключатель: `DEMO_INJEKCIYA` в `backend/config/settings.py` ('1' вкл / '0' выкл) |
 | — | Каскадное удаление | `ON DELETE CASCADE` клиент → авто → наряды → позиции; 3 предупреждения |
 
 ## Проверка в pgAdmin (что изменения доходят до базы)

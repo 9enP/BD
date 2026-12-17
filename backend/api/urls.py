@@ -18,4 +18,5 @@ urlpatterns = [
     path('pr/zakaz-info/<int:pk>/', v.v_zakaz_info_status),
     path('pr/stoimost/<int:pk>/', v.v_zakaz_stoimost),
     path('pr/vydannye/<str:view>/', v.v_vydannye),
+    path('demo/injection/', v.demo_injection),
 ]
