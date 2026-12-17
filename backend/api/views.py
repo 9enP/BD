@@ -219,10 +219,12 @@ def table_list(request, table):
     qs = cfg['model'].objects.select_related(*related_for(cfg))
     q = request.GET.get('poisk', '').strip()[:100]
     if q:
-        cond = Q()
-        for f in cfg['search']:
-            cond |= Q(**{f + '__icontains': q})   # ORM → параметризованный ILIKE
-        qs = qs.filter(cond)
+        # каждое слово должно найтись хотя бы в одном поле: «Морозов Игорь» → фамилия И имя
+        for word in q.split()[:5]:
+            cond = Q()
+            for f in cfg['search']:
+                cond |= Q(**{f + '__icontains': word})   # ORM → параметризованный ILIKE
+            qs = qs.filter(cond)
 
     # фильтр по родителю (форма «один ко многим»)
     parent_fk = request.GET.get('rod_pole')
