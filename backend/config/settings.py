@@ -13,20 +13,30 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Секреты и настройки окружения — в корневом файле .env (в git не попадает, см. .env.example).
+# load_dotenv не перезаписывает переменные, которые уже заданы в окружении.
+load_dotenv(BASE_DIR.parent / '.env')
+load_dotenv(BASE_DIR / '.env')
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+
+def env_list(name, default=''):
+    """Список из переменной окружения: 'a, b, c' -> ['a', 'b', 'c']."""
+    return [x.strip() for x in os.environ.get(name, default).split(',') if x.strip()]
+
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ojz9xln7pj3a$h%v1=mtacva&xlt$kt@*_cx324ko-*fk&47p-'
+# Ключ только из .env: без него сервер не запустится (это лучше, чем тихий дефолт в коде).
+SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost')
 
 
 # Application definition
@@ -79,7 +89,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('DB_NAME', 'avtoservis'),
         'USER': os.environ.get('DB_USER', 'avtoservis_app'),
-        'PASSWORD': os.environ.get('DB_PASSWORD', 'App_Avto2026'),
+        'PASSWORD': os.environ['DB_PASSWORD'],   # только из .env, значения по умолчанию в коде нет
         'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
         'PORT': os.environ.get('DB_PORT', '5432'),
         'OPTIONS': {'options': '-c statement_timeout=30000'},
@@ -132,7 +142,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
-CSRF_TRUSTED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173']
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS',
+                                'http://localhost:5173,http://127.0.0.1:5173')
 SESSION_COOKIE_AGE = 8 * 3600
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
